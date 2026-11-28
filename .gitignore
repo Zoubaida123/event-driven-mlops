@@ -1,0 +1,37 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+
+# Datasets (we will manage them later with DVC)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/incoming/*
+!data/incoming/.gitkeep
+
+# Trained models
+*.joblib
+*.pkl
+*.skops
+
+# MLflow
+mlflow.db
+mlflow.db-journal
+mlruns/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
