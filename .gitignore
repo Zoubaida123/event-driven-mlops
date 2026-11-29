@@ -8,14 +8,6 @@ __pycache__/
 .venv/
 venv/
 
-# Datasets (we will manage them later with DVC)
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-data/incoming/*
-!data/incoming/.gitkeep
-
 # Trained models
 *.joblib
 *.pkl
