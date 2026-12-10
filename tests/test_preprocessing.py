@@ -48,7 +48,7 @@ def test_cleaning_rules():
 
     df = pd.DataFrame(data)
 
-    cleaned_df = clean_taxi_data(df)
+    cleaned_df = clean_taxi_data(df, year=2026, month=1)
 
     # Only the two valid trips should remain
     assert len(cleaned_df) == 2
