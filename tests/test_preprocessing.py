@@ -1,4 +1,4 @@
-
+import pytest
 import pandas as pd
 
 from preprocess_data import clean_taxi_data
@@ -73,3 +73,47 @@ def test_cleaning_rules():
     assert (
         cleaned_df["tpep_pickup_datetime"].dt.year == 2026
     ).all()
+
+
+def test_missing_values_are_removed():
+    data = [
+        make_trip("2026-01-10 10:00:00", "2026-01-10 10:30:00", 50, 2),
+        make_trip("2026-01-10 10:00:00", "2026-01-10 10:30:00", None, 2),
+        make_trip("2026-01-10 10:00:00", "2026-01-10 10:30:00", 50, None),
+        make_trip(None, "2026-01-10 10:30:00", 50, 2),
+        make_trip("2026-01-10 10:00:00", None, 50, 2),
+    ]
+
+    df = pd.DataFrame(data)
+
+    cleaned_df = clean_taxi_data(df, year=2026, month=1)
+
+    assert len(cleaned_df) == 1
+    assert cleaned_df["fare_amount"].notna().all()
+    assert cleaned_df["trip_distance"].notna().all()
+
+
+def test_invalid_date_raises_error():
+    data = [
+        make_trip("invalid-date", "2026-01-10 10:30:00", 50, 2)
+    ]
+
+    df = pd.DataFrame(data)
+
+    with pytest.raises(ValueError):
+        clean_taxi_data(df, year=2026, month=1)
+
+
+def test_original_dataframe_is_not_modified():
+    data = [
+        make_trip("2026-01-10 10:00:00", "2026-01-10 10:30:00", 50, 2)
+    ]
+
+    df = pd.DataFrame(data)
+    original_columns = list(df.columns)
+
+    cleaned_df = clean_taxi_data(df, year=2026, month=1)
+
+    assert list(df.columns) == original_columns
+    assert "duration_minutes" not in df.columns
+    assert "duration_minutes" in cleaned_df.columns
