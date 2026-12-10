@@ -194,7 +194,7 @@ with DAG(
     dag_id="event_driven_mlops",
     description="Event-driven ML pipeline with data validation and drift detection",
     start_date=datetime(2026, 1, 1),
-    schedule="*/2 * * * *",
+    schedule=None,
     catchup=False,
     max_active_runs=1,
     tags=["mlops", "event-driven", "taxi"],
