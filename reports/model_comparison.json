@@ -1,0 +1,19 @@
+{
+    "timestamp": "2026-12-01T12:28:35.023699+00:00",
+    "champion_before": 2,
+    "challenger": 3,
+    "test_period": "2026-02-24_to_28",
+    "test_rows": 100000,
+    "champion_metrics": {
+        "MAE": 3.3134946415508457,
+        "RMSE": 7.09369715862857,
+        "R2": 0.8289674532620182
+    },
+    "challenger_metrics": {
+        "MAE": 3.463059467522138,
+        "RMSE": 6.875714017982468,
+        "R2": 0.8393173134009244
+    },
+    "decision": "REJECTED",
+    "reason": "Challenger did not improve all three metrics on the common February holdout."
+}

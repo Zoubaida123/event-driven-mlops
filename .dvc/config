@@ -1,0 +1,5 @@
+[core]
+    remote = storage
+['remote "storage"']
+    url = gdrive://1H79SIX7qV9GZxx3BH2RNphZMfYvjNVQY
+    gdrive_client_id = 276793285485-gjucsfk37639pqurntpr4kh1fo8sab0d.apps.googleusercontent.com

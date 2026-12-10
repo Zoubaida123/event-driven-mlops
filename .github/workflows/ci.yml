@@ -4,8 +4,16 @@ name: MLOps CI
 on:
   push:
     branches: [main]
+    paths:
+      - "**.py"
+      - "airflow/dags/**"
+      - "requirements.txt"
   pull_request:
     branches: [main]
+    paths:
+      - "**.py"
+      - "airflow/dags/**"
+      - "requirements.txt"
 
 jobs:
   test-and-lint:
@@ -26,13 +34,13 @@ jobs:
           pip install pandas pytest flake8
 
       - name: Check Python syntax
-        run: |
-          python -m compileall -q .
+        run: python -m compileall -q .
 
       - name: Run unit tests
-        run: |
-          python -m pytest -v
+        run: python -m pytest -v
 
       - name: Check critical lint errors
         run: |
           flake8 . --exclude=.venv,__pycache__,.git,.pytest_cache --select=E9,F63,F7,F82 --show-source --statistics
+
+

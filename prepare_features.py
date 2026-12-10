@@ -1,22 +1,11 @@
 
 import pandas as pd
 from pathlib import Path
+import argparse
 
-# 1. Chargement du dataset nettoyé
-input_path = "data/processed/yellow_taxi_2026-01_clean.parquet"
 
-print("Chargement des données...")
-df = pd.read_parquet(input_path)
-
-# 2. Création de nouvelles variables
-df["pickup_hour"] = df["tpep_pickup_datetime"].dt.hour
-
-df["pickup_day_of_week"] = (
-    df["tpep_pickup_datetime"].dt.day_of_week
-)
-
-# 3. Sélection des variables utiles
-features = [
+# Features used by the model
+FEATURES = [
     "trip_distance",
     "duration_minutes",
     "passenger_count",
@@ -27,45 +16,109 @@ features = [
     "VendorID"
 ]
 
-target = "fare_amount"
+TARGET = "fare_amount"
 
-# 4. Création du dataset final pour le modèle
-model_df = df[features + [target]].copy()
 
-# 5. Séparation chronologique
-cutoff_date = pd.Timestamp("2026-01-26")
+def prepare_features(month):
 
-train_df = model_df[
-    df["tpep_pickup_datetime"] < cutoff_date
-]
+    # Load cleaned dataset
+    input_path = Path(
+        f"data/processed/yellow_taxi_{month}_clean.parquet"
+    )
 
-test_df = model_df[
-    df["tpep_pickup_datetime"] >= cutoff_date
-]
+    if not input_path.exists():
+        raise FileNotFoundError(
+            f"Cleaned dataset not found: {input_path}"
+        )
 
-# 6. Sauvegarde
-output_dir = Path("data/processed")
-output_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Loading cleaned data for {month}...")
+    df = pd.read_parquet(input_path)
 
-train_df.to_parquet(
-    output_dir / "train.parquet",
-    index=False
-)
+    # Create new features
+    df["pickup_hour"] = df["tpep_pickup_datetime"].dt.hour
 
-test_df.to_parquet(
-    output_dir / "test.parquet",
-    index=False
-)
+    df["pickup_day_of_week"] = (
+        df["tpep_pickup_datetime"].dt.day_of_week
+    )
 
-# 7. Rapport
-print("\n========== FEATURE ENGINEERING REPORT ==========")
-print("Nombre de variables :", len(features))
-print("Variable cible :", target)
+    # Keep model features, target and timestamp
+    model_df = df[
+        FEATURES + [TARGET]
+    ].copy()
 
-print("\nNombre de lignes d'entraînement :", len(train_df))
-print("Nombre de lignes de test :", len(test_df))
+    model_df.insert(
+        0,
+        "pickup_datetime",
+        df["tpep_pickup_datetime"]
+    )
 
-print("\nVariables utilisées :")
-print(features)
+    # Save monthly features
+    output_dir = Path("data/processed")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-print("\n========== FEATURE ENGINEERING FINISHED ==========")
+    features_path = output_dir / f"features_{month}.parquet"
+
+    model_df.to_parquet(features_path, index=False)
+
+    print(f"Monthly features saved to: {features_path}")
+
+    # Preserve the original January baseline split
+    if month == "2026-01":
+
+        cutoff_date = pd.Timestamp("2026-01-26")
+
+        train_df = model_df[
+            model_df["pickup_datetime"] < cutoff_date
+        ]
+
+        test_df = model_df[
+            model_df["pickup_datetime"] >= cutoff_date
+        ]
+
+        # Remove timestamp from model inputs
+        train_df = train_df[FEATURES + [TARGET]]
+        test_df = test_df[FEATURES + [TARGET]]
+
+        train_df.to_parquet(
+            output_dir / "train.parquet",
+            index=False
+        )
+
+        test_df.to_parquet(
+            output_dir / "test.parquet",
+            index=False
+        )
+
+        print("\nJanuary baseline split preserved.")
+        print(f"Training rows: {len(train_df):,}")
+        print(f"Test rows: {len(test_df):,}")
+
+    print("\n========== FEATURE ENGINEERING REPORT ==========")
+    print(f"Month: {month}")
+    print(f"Features: {len(FEATURES)}")
+    print(f"Target: {TARGET}")
+    print(f"Total rows: {len(model_df):,}")
+    print(f"Variables: {FEATURES}")
+
+    print("\n========== FEATURE ENGINEERING FINISHED ==========")
+
+
+if __name__ == "__main__":
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--month",
+        type=str,
+        default="2026-01",
+        help="Month to process (YYYY-MM)"
+    )
+
+    args = parser.parse_args()
+
+    try:
+        month = str(pd.Period(args.month, freq="M"))
+    except ValueError:
+        raise ValueError("Invalid month format. Use YYYY-MM.")
+
+    prepare_features(month)
