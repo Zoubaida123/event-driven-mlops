@@ -20,21 +20,26 @@ FEATURE_COLUMNS = [
 
 DRIFT_THRESHOLD = 0.25
 
+PROJECT_DIR = Path(__file__).resolve().parent
+
 
 def detect_drift(reference_month="2026-01",
                  current_month="2026-02"):
 
     # Define monthly feature files
-    reference_path = Path(
-        f"data/processed/features_{reference_month}.parquet"
+    reference_path = (
+            PROJECT_DIR / "data" / "processed"
+            / f"features_{reference_month}.parquet"
     )
 
-    current_path = Path(
-        f"data/processed/features_{current_month}.parquet"
+    current_path = (
+            PROJECT_DIR / "data" / "processed"
+            / f"features_{current_month}.parquet"
     )
 
-    report_path = Path(
-        f"reports/data_drift_{reference_month}_vs_{current_month}.html"
+    report_path = (
+            PROJECT_DIR / "reports"
+            / f"data_drift_{reference_month}_vs_{current_month}.html"
     )
 
     # Check files
