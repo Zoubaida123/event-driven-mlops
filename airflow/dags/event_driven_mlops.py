@@ -86,7 +86,7 @@ def run_drift_detection(ti):
 
     month = ti.xcom_pull(task_ids="ingest_file")
 
-    return detect_drift("2026-01", month)
+    return detect_drift(month)
 
 def run_training(ti):
     month = ti.xcom_pull(task_ids="ingest_file")

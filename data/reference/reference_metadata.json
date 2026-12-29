@@ -1,0 +1,12 @@
+{
+    "champion_version": "2",
+    "reference_file": "data/reference/champion_v2.parquet",
+    "reference_type": "initial_approximation",
+    "training_months": [
+        "2026-01",
+        "2026-02"
+    ],
+    "rows": 50000,
+    "created_at": "2026-12-29T12:15:13.406881+00:00",
+    "note": "Approximation based on January and February data before February 24. Exact historical training sample could not be reconstructed."
+}

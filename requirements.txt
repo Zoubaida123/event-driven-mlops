@@ -8,3 +8,5 @@ pytest
 dvc[gdrive]
 great-expectations==1.25.0
 evidently==0.7.23
+fastapi
+uvicorn[standard]
