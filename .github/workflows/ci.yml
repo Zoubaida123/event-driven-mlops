@@ -43,4 +43,16 @@ jobs:
         run: |
           flake8 . --exclude=.venv,__pycache__,.git,.pytest_cache --select=E9,F63,F7,F82 --show-source --statistics
 
+  trigger-airflow:
+    needs: test-and-lint
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Windows, X64]
 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Trigger Airflow DAG
+        shell: powershell
+        run: |
+          docker compose -f airflow/docker-compose.yaml exec -T airflow-scheduler airflow dags trigger event_driven_mlops
